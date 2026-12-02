@@ -118,7 +118,7 @@ flowchart TD
 ```
 </details>
 
-# 프로젝트 간 발생한 문제
+# WorkFlow 방식을 선택한 이유
 <details>
 <summary>1. 가짜 기사 생성 문제</summary>
     
@@ -155,6 +155,7 @@ sequenceDiagram
     RW-->>User: 문제 반환
 ```
 ```text
+가짜 기사 생성문제 해결을 위해 tavily 로 기사 원문 추출 후 그걸 바탕으로만 Gemini 가 문제를 생성하게 하였습니다.
 위 시퀸스 다이어그램은 사용자가 이전 기사 질문에 대해 모든 답변을 완료하여 다음 기사가 생성되는 과정입니다.
 
 -- 시퀸스 다이어그램 부가설명 --
@@ -168,7 +169,6 @@ sequenceDiagram
 ```
 
 <img width="1328" height="364" alt="image" src="https://github.com/user-attachments/assets/7afdeba4-ae2b-447c-b1d5-f684782997d9" />
-
 </details>
 
 
@@ -176,11 +176,38 @@ sequenceDiagram
 <details>
 <summary>2. 내용 누락 문제</summary>
 <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/7405b1d2-1e93-4317-9893-322f54a8ef16" />
-<img width="1851" height="586" alt="image" src="https://github.com/user-attachments/assets/c12adcd7-b4d0-4900-ac90-cabe74ac300d" />
+
+```text
+Agent AI방식에는 대화가 지속되면 이전의 요구사항들이 점차 누락되는 문제가 있습니다.
+ReadingSession 클래스는 이를 방지하기 위해 한 기사 세션에 대해 모든 정보를 가지고 있다가 각 프롬프트에 필요한 정보를 제공해줍니다.
+
+아래 코드가 그 예입니다.
+article이 tavily가 추출한 기사에 대한 원문으로, 적절한 프롬프트와 그에 대한 입력 데이터를 동적으로 추가해주는 것입니다.
+```
+```python
+def generate_questions_prompt(article):
+    return GENERATE_QUESTIONS_PROMPT + _json(article)
+
+GENERATE_QUESTIONS_PROMPT = """
+    # 작업 목표
+     제공된 실제 영어 뉴스 기사를 분석하여 영어 독해 학습에 필요한 콘텐츠를 생성한다.
+
+     입력으로 제공된 기사의 내용을 기반으로 영어 지문, 한국어 번역,
+     독해 질문, 모범 답안, 관련 TMI 및 관련 주제를 생성한다.
+
+     **가장 중요한 원칙은 제공된 기사를 학습 콘텐츠 생성의 유일한 원문으로 사용하는 것이다.**
+     기사를 임의로 변경하거나 존재하지 않는 사실을 만들어내지 않는다.
+
+        ...
+
+     # 입력 데이터
+"""
+```
+
 </details>
 
 
-## 사용 기술
+## 사용 기술    
 ```text
 Flask, Tavily API, Gemini API
 HTML, CSS, JS
@@ -193,20 +220,29 @@ HTML, CSS, JS
 ```
 
 ## 실행 방법
-### 실행 환경
+<details>
+<summary>실행 환경</summary>
+    
 - Python 3.12
 - Flask
 - google-genai
 - tavily-python
+</details>
 
-### 필요 환경변수
+<details>
+<summary>필요 환경변수</summary>
+    
 | 환경변수 | 설명 |
 |---|---|
 | `GEMINI_API_KEY` | Gemini API 키 |
 | `TAVILY_API_KEY` | Tavily API 키 |
 | `GEMINI_MODEL` | 사용할 Gemini 모델 이름 (기본값: `gemini-3.1-flash-lite`) |
+</details>
 
-### 실행 
+
+<details>
+<summary>실행</summary>
+    
 1. 라이브러리 설치
 ```bash
 pip install Flask google-genai tavily-python
@@ -220,5 +256,6 @@ $env:GEMINI_MODEL="gemini-3.1-flash-lite"
 
 python app_web.py
 ```
+</details>
 
 
