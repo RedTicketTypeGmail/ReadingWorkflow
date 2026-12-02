@@ -1,4 +1,4 @@
-## 영어 독해 학습 에이전트 
+## 영어 독해 학습 에이전트
 Gemini로 실제 영어 뉴스 기사를 지문의 일부를 가져와 독해 문제를 내고, 사용자의 답변을 평가한 뒤 추가 질문으로 정답을 유도하는 Workflow 방식의 프로그램입니다.
 사용자가 한 기사의 모든 문제를 해결하면, 해당 기사의 핵심 주제와 연관된 새로운 기사를 제시하여 학습을 이어갈 수 있게 합니다.
 
@@ -118,8 +118,10 @@ flowchart TD
 ```
 </details>
 
-# 주 문제 해결
-## 1. 가짜 기사 생성 
+# 프로젝트 간 발생한 문제
+<details>
+<summary>1. 가짜 기사 생성 문제</summary>
+    
 ```mermaid
 sequenceDiagram
     autonumber
@@ -137,7 +139,7 @@ sequenceDiagram
     RW->>RS: 해결한 문제에 대한 ReadingSession 요청
     RS-->>RW: ReadingSession 반환
 
-    RW->>Gemini: ReadingSession 주제, 사용자 답변, 오답 이유 등을 종합해 다음 주제 추천 요청
+    RW->>Gemini: ReadingSession을 종합해 다음 주제 추천 요청
     Gemini-->>RW: 주제 반환
 
     RW-->>User: 다음 주제 추천
@@ -152,12 +154,30 @@ sequenceDiagram
 
     RW-->>User: 문제 반환
 ```
+```text
+위 시퀸스 다이어그램은 사용자가 이전 기사 질문에 대해 모든 답변을 완료하여 다음 기사가 생성되는 과정입니다.
+
+-- 시퀸스 다이어그램 부가설명 --
+(4) 다음 기사는 사용자의 추가 학습을 위해 이전 기사와 맥락이 최대한 이어져야 하므로 Gemini에게 다음 기사 주제 추천을 요청할 때 이전 기사에 대한 ReadingSession을 포함시킵니다. Gemini 는 이를 보고 이전 기사가 무엇이었는지, 사용자는 어떤 문제를 틀렸는지, 어느 부분을 보완해야 할지 등을 판단하여 주제를 생성할 수 있습니다.
+
+(5) 반환된 값에는 다음 주제, 검색 키워드, 해당 주제가 이전 기사와 어떻게 맥락이 연결되어 있는지. 가 포함되어 있어.. 아래 사진과 같이 사용자에게 주제를 추천해줄 수 있습니다.
+
+(8) 사용자가 주제를 선택하게 되면 반환된 검색 키워드를 tavily 에게 전달하여 기사 원문을 추출합니다.
+
+(10) 이전 ReadingSession, (5)에서 반환된 이전 기사와의 연결점, tavily가 반환한 기사 원문을 모두 Gemini 에게 전달하고, tavily가 반환한 기사 원문을 바탕으로만 사용자가 흥미로워할만한 문제를 생성하라고 요청합니다.
+```
+
+<img width="1328" height="364" alt="image" src="https://github.com/user-attachments/assets/7afdeba4-ae2b-447c-b1d5-f684782997d9" />
+
+</details>
 
 
-## 2. 내용 누락 문제
+
+<details>
+<summary>2. 내용 누락 문제</summary>
 <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/7405b1d2-1e93-4317-9893-322f54a8ef16" />
 <img width="1851" height="586" alt="image" src="https://github.com/user-attachments/assets/c12adcd7-b4d0-4900-ac90-cabe74ac300d" />
-
+</details>
 
 
 ## 사용 기술
