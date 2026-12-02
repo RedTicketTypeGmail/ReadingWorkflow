@@ -27,10 +27,14 @@ AI를 이용해 빠른 속도로 기사를 모을 수 있다.
 
 따라서 모든 것을 하나의 큰 프롬프트로 요청하는게 아니라 문제 생성부분은 AI를 통해서 하되, 가짜 기사 생성을 하는것과 AI가 이전 대화 맥락을 잊어버리는걸 방지해서 시스템에서 맥락을 저장하여 매번 요청에 맞게 핵심 정보를 같이 전달해주는 걸 Workflow 에서 하게 만들었습니다. 
 
-## 실행 영상
+<details>
+<summary>실행 영상</summary> 
 https://drive.google.com/file/d/1a8M2N71i0j2yerIRLIYyldV5p83f6JS6/view
+</details>
 
-## 파일 구조
+<details>
+<summary>파일 구조</summary> 
+
 ```text
 Project
 ├── README.md 
@@ -46,10 +50,13 @@ Project
 ├── reading_workflow.py      # 전체적인 학습 흐름 관리. 
 └── tavily_api.py            # tavily API 관련.
 ```
+</details>
 
 
-## 사용되는 클래스
+<details>
+<summary>사용 클래스</summary> 
 <img width="2124" height="748" alt="image" src="https://github.com/user-attachments/assets/ecec14c9-9b7f-47a8-b136-a35eec5f10e6" />
+
 ```text
 # Flask
 사용자의 HTTP 요청을 받는 서버의 입구.
@@ -74,13 +81,17 @@ Gemini API의 호출, 응답값 검증, 응답 형식 변환 처리.
 
 # FollowUpAnswer
 ReadingQuestion에 사용자가 오답을 제시했을 때, 정답을 유도하기 위한 추가적인 질문을 표현한 객체.
-```        
+```
+</details>
+
+<details>
+<summary>간단한 실행도</summary> 
+    <img width="1102" height="1056" alt="image" src="https://github.com/user-attachments/assets/47359186-e9de-48c2-8235-5b0ede865fa7" />
+</details>
+
+<details>
+<summary>전체 실행도</summary> 
     
-## 간단한 실행도
-<img width="1102" height="1056" alt="image" src="https://github.com/user-attachments/assets/47359186-e9de-48c2-8235-5b0ede865fa7" />
-
-
-# 전체 실행도
 ```mermaid
 flowchart TD
     A[학습 시작] --> B[Tavily: 분야별 최신 기사 여러 개 검색]
@@ -105,10 +116,43 @@ flowchart TD
     S --> T[Gemini: 관련 기사 기반의 새로운 독해 학습 자료 생성]
     T --> F
 ```
+</details>
 
-# 주 문제
-## 1. 가짜 기사 생성
-            
+# 주 문제 해결
+## 1. 가짜 기사 생성 
+```mermaid
+sequenceDiagram
+    autonumber
+
+    participant User as 사용자
+    participant RW as ReadingWorkflow
+    participant RS as ReadingSession
+    participant Gemini
+    participant Tavily
+
+    User->>RW: 문제에 대한 답변
+
+    Note over RW: 모든 문제 해결
+
+    RW->>RS: 해결한 문제에 대한 ReadingSession 요청
+    RS-->>RW: ReadingSession 반환
+
+    RW->>Gemini: ReadingSession 주제, 사용자 답변, 오답 이유 등을 종합해 다음 주제 추천 요청
+    Gemini-->>RW: 주제 반환
+
+    RW-->>User: 다음 주제 추천
+
+    User->>RW: 주제 선택
+
+    RW->>Tavily: 주제에 대한 기사 검색
+    Tavily-->>RW: 기사 반환
+
+    RW->>Gemini: 얻은 기사 소스를 바탕으로만 문제 생성
+    Gemini-->>RW: 문제 반환
+
+    RW-->>User: 문제 반환
+```
+
 
 ## 2. 내용 누락 문제
 <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/7405b1d2-1e93-4317-9893-322f54a8ef16" />
