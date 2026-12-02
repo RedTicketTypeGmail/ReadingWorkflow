@@ -25,7 +25,7 @@ AI를 이용해 빠른 속도로 기사를 모을 수 있다.
 이런 부분은 AI를 사용하지 않는다면 하기 힘듦.
 ```
 
-따라서 모든 것을 하나의 큰 프롬프트로 요청하는게 아니라 기사 찾기, 문제 생성부분은 AI를 통해서 하되, 가짜 기사 생성을 하는것과 AI가 이전 대화 맥락을 잊어버리는걸 방지해서 시스템에서 맥락을 저장하여 매번 요청에 맞게 핵심 정보를 같이 전달해주는 걸 Workflow 에서 하게 만들었습니다. 
+따라서 모든 것을 하나의 큰 프롬프트로 요청하는게 아니라 문제 생성부분은 AI를 통해서 하되, 가짜 기사 생성을 하는것과 AI가 이전 대화 맥락을 잊어버리는걸 방지해서 시스템에서 맥락을 저장하여 매번 요청에 맞게 핵심 정보를 같이 전달해주는 걸 Workflow 에서 하게 만들었습니다. 
 
 ## 실행 영상
 https://drive.google.com/file/d/1a8M2N71i0j2yerIRLIYyldV5p83f6JS6/view
@@ -48,9 +48,36 @@ Project
 ```
 
 
+## 사용되는 클래스
+<img width="2124" height="748" alt="image" src="https://github.com/user-attachments/assets/ecec14c9-9b7f-47a8-b136-a35eec5f10e6" />
+```text
+# Flask
+사용자의 HTTP 요청을 받는 서버의 입구.
+사용의 요청에 따라 ReadingWorkFlow의 메서드를 호출한다.
+
+# ReadingWorkFlow
+전체적인 실행 흐름 제어.
+
+# TavilySearcher
+Tavily API의 호출, 응답값 검증, 응답 형식 변환 처리.
+
+# GeminiClient
+Gemini API의 호출, 응답값 검증, 응답 형식 변환 처리.
+
+# ReadingSession
+현재 학습 중인 기사 한 편에 필요한 정보를 묶어 관리하는 객체.
+기사에 포함된 문제를 ReadingQuestion 객체 목록으로 관리    
+다음 기사 자료가 정상적으로 준비되면 새 ReadingSession 으로 교체.
+
+# ReadingQuestion
+기사에 대한 문제 하나와 그 문제를 해결하는 과정을 관리하는 객체.
+
+# FollowUpAnswer
+ReadingQuestion에 사용자가 오답을 제시했을 때, 정답을 유도하기 위한 추가적인 질문을 표현한 객체.
+```        
+    
 ## 간단한 실행도
 <img width="1102" height="1056" alt="image" src="https://github.com/user-attachments/assets/47359186-e9de-48c2-8235-5b0ede865fa7" />
-
 
 
 # 전체 실행도
@@ -78,6 +105,15 @@ flowchart TD
     S --> T[Gemini: 관련 기사 기반의 새로운 독해 학습 자료 생성]
     T --> F
 ```
+
+# 주 문제
+## 1. 가짜 기사 생성
+            
+
+## 2. 내용 누락 문제
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/7405b1d2-1e93-4317-9893-322f54a8ef16" />
+<img width="1851" height="586" alt="image" src="https://github.com/user-attachments/assets/c12adcd7-b4d0-4900-ac90-cabe74ac300d" />
+
 
 
 ## 사용 기술
